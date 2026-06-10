@@ -110,3 +110,16 @@ Route::prefix('tms')->name('tms.')->middleware('auth')->group(function () {
         Route::get('/reports/trips',             [ReportController::class, 'tripSummary'])->name('reports.trips');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| CRM API Webhook Sync Routes
+|--------------------------------------------------------------------------
+*/
+use App\Http\Controllers\TMS\CrmSyncController;
+
+Route::prefix('api/crm')->group(function () {
+    Route::post('/sync-nurse',    [CrmSyncController::class, 'syncNurse']);
+    Route::post('/sync-driver',   [CrmSyncController::class, 'syncDriver']);
+    Route::post('/sync-hospital', [CrmSyncController::class, 'syncHospital']);
+});

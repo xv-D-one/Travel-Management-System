@@ -763,6 +763,73 @@ class TmsBookingTest extends TestCase
         $this->assertContains($hosp1->address, $hospitalAddresses);
         $this->assertContains($hosp2->address, $hospitalAddresses);
     }
+
+    public function test_crm_sync_nurse_endpoint(): void
+    {
+        $response = $this->postJson('/api/crm/sync-nurse', [
+            'employee_id'  => 'NHS-N999',
+            'full_name'    => 'Grace Hopper',
+            'phone'        => '+447700900999',
+            'home_address' => '1 Main St, Cambridge',
+            'home_lat'     => 52.2053,
+            'home_lng'     => 0.1218,
+            'role'         => 'RGN',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('tms_nurses', [
+            'employee_id' => 'NHS-N999',
+            'full_name'   => 'Grace Hopper',
+            'home_lat'    => 52.2053,
+        ]);
+    }
+
+    public function test_crm_sync_driver_endpoint(): void
+    {
+        $response = $this->postJson('/api/crm/sync-driver', [
+            'licence_number' => 'LIC-999-D',
+            'full_name'      => 'Alan Turing',
+            'phone'          => '+447700900998',
+            'car_make'       => 'Tesla',
+            'car_model'      => 'Model 3',
+            'car_reg'        => 'TS24 XYZ',
+            'car_capacity'   => 5,
+            'base_address'   => 'Bletchley Park',
+            'base_lat'       => 51.9977,
+            'base_lng'       => -0.7407,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('tms_drivers', [
+            'licence_number' => 'LIC-999-D',
+            'full_name'      => 'Alan Turing',
+            'car_reg'        => 'TS24 XYZ',
+        ]);
+    }
+
+    public function test_crm_sync_hospital_endpoint(): void
+    {
+        $response = $this->postJson('/api/crm/sync-hospital', [
+            'id'        => 9999,
+            'name'      => 'General Hospital',
+            'address'   => 'Medical Way, London',
+            'lat'       => 51.5074,
+            'lng'       => -0.1278,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('tms_hospitals', [
+            'id'   => 9999,
+            'name' => 'General Hospital',
+            'lat'  => 51.5074,
+        ]);
+    }
 }
 
 
